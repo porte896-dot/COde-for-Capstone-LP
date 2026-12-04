@@ -1,0 +1,84 @@
+```{r}
+
+# Verify the error-function calculations
+# Gaussian distribution N(4,1)
+
+# 1. Define the error function numerically
+erf_R <- function(z) {
+  sign(z) * (2 / sqrt(pi)) *
+    integrate(
+      function(t) exp(-t^2),
+      lower = 0,
+      upper = abs(z)
+    )$value
+}
+
+# 2. Calculate an interval using the error function
+area_erf <- function(a, b) {
+  0.5 * (
+    erf_R((b - 4) / sqrt(2)) -
+    erf_R((a - 4) / sqrt(2))
+  )
+}
+
+# 3. Calculate the same interval using pnorm()
+area_pnorm <- function(a, b) {
+  pnorm(b, mean = 4, sd = 1) -
+    pnorm(a, mean = 4, sd = 1)
+}
+
+# 4. Calculate the same interval using direct integration
+area_direct <- function(a, b) {
+  integrate(
+    function(x) dnorm(x, mean = 4, sd = 1),
+    lower = a,
+    upper = b
+  )$value
+}
+
+# 5. Calculate all eight intervals, k = 0,...,7
+k <- 0:7
+lower <- k
+upper <- k + .301
+
+results <- data.frame(
+  k = k,
+  Lower = lower,
+  Upper = upper,
+  Error_Function = sapply(
+    seq_along(k),
+    function(i) area_erf(lower[i], upper[i])
+  ),
+  Normal_CDF = mapply(area_pnorm, lower, upper),
+  Direct_Integration = mapply(area_direct, lower, upper)
+)
+
+# Display each calculation
+print(results, digits = 12)
+
+# 6. Compare the methods
+cat("\nMaximum difference: error function vs normal CDF\n")
+print(max(abs(results$Error_Function - results$Normal_CDF)),
+      digits = 12)
+
+cat("\nMaximum difference: error function vs direct integration\n")
+print(max(abs(results$Error_Function -
+              results$Direct_Integration)),
+      digits = 12)
+
+# 7. Calculate the total area
+total_area <- sum(results$Error_Function)
+
+cat("\nTotal area:\n")
+print(total_area, digits = 12)
+
+# 8. Compare the total area with 0.301
+absolute_error <- abs(total_area - 0.301)
+
+cat("\nAbsolute error from 0.301:\n")
+print(absolute_error, digits = 12)
+
+cat("\nRelative error as a percentage:\n")
+print(100 * absolute_error / (0.301), digits = 12)
+
+``` 
